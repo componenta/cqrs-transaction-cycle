@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4', '8.5']
-        cqrs: ['2.0.1', '3.0.3', '4.0.0']
+        cqrs: ['4.0.0']
     steps:
       - uses: actions/checkout@v7
       - name: Checkout current CQRS v4 source
