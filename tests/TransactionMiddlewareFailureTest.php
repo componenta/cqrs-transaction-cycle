@@ -114,3 +114,61 @@ it('reports rollback returning false together with the primary failure', functio
             ->and($exception->getPrevious())->toBe($primary);
     }
 });
+
+it('returns the downstream operation only after committing the transaction', function (): void {
+    $sequence = new ArrayObject();
+    $database = $this->createMock(DatabaseInterface::class);
+    $database->expects($this->once())->method('begin')->willReturnCallback(static function () use ($sequence): bool {
+        $sequence[] = 'begin';
+        return true;
+    });
+    $database->expects($this->once())->method('commit')->willReturnCallback(static function () use ($sequence): bool {
+        $sequence[] = 'commit';
+        return true;
+    });
+    $database->expects($this->never())->method('rollback');
+    $operation = Operation::create(new stdClass(), ['trace' => 'original']);
+    $result = $operation->withResult(new \Componenta\CQRS\Command\OperationResult(null));
+    $handler = new readonly class ($sequence, $operation, $result) implements OperationHandlerInterface {
+        public function __construct(private ArrayObject $sequence, private OperationInterface $original, private OperationInterface $result) {}
+        public function handle(OperationInterface $operation): OperationInterface
+        {
+            expect($operation)->toBe($this->original);
+            $this->sequence[] = 'handler';
+            return $this->result;
+        }
+    };
+
+    expect((new TransactionMiddleware($database))->execute($operation, $handler))->toBe($result)
+        ->and($sequence->getArrayCopy())->toBe(['begin', 'handler', 'commit'])
+        ->and($operation->result)->toBeNull();
+});
+
+it('propagates the identical exception when begin or commit throws and rolls back only an opened transaction', function (string $phase): void {
+    $failure = new RuntimeException($phase . ' failed');
+    $database = $this->createMock(DatabaseInterface::class);
+    $handler = new class implements OperationHandlerInterface {
+        public int $calls = 0;
+        public function handle(OperationInterface $operation): OperationInterface
+        {
+            ++$this->calls;
+            return $operation;
+        }
+    };
+    if ($phase === 'begin') {
+        $database->expects($this->once())->method('begin')->willThrowException($failure);
+        $database->expects($this->never())->method('commit');
+        $database->expects($this->never())->method('rollback');
+    } else {
+        $database->expects($this->once())->method('begin')->willReturn(true);
+        $database->expects($this->once())->method('commit')->willThrowException($failure);
+        $database->expects($this->once())->method('rollback')->willReturn(true);
+    }
+    try {
+        (new TransactionMiddleware($database))->execute(Operation::create(new stdClass()), $handler);
+        test()->fail('Expected the original database failure.');
+    } catch (RuntimeException $caught) {
+        expect($caught)->toBe($failure);
+    }
+    expect($handler->calls)->toBe($phase === 'begin' ? 0 : 1);
+})->with(['begin', 'commit']);
