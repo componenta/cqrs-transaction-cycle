@@ -1,6 +1,14 @@
 # Componenta CQRS Transaction Cycle
 
-Cycle Database transaction middleware for `componenta/cqrs` commands. The current package supports CQRS 2.x, 3.x, and the current CQRS v4 line.
+Cycle Database transaction middleware for `componenta/cqrs` commands. The current package supports CQRS 4 and 5.
+
+## Compatibility
+
+Version 3.1 supports CQRS 4 or 5 and retains the PHP 8.4 runtime floor. Development
+integration accepts DI 5 or 6. Transaction boundaries, exception propagation and
+middleware ordering are unchanged. This package does not depend on App or add a
+build participant; the same transaction middleware runs with source or prepared
+handler registrations.
 
 ```bash
 composer require componenta/cqrs-transaction-cycle
