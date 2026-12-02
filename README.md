@@ -4,10 +4,8 @@ Cycle Database transaction middleware for `componenta/cqrs` commands. The curren
 
 ## Compatibility
 
-Version 3.1 supports CQRS 4 or 5 and retains the PHP 8.4 runtime floor. Development
-integration accepts DI 5 or 6. Transaction boundaries, exception propagation and
-middleware ordering are unchanged. This package does not depend on App or add a
-build participant; the same transaction middleware runs with source or prepared
+Version 3.1 supports CQRS 4 or 5 on PHP 8.4 and later. Development integration
+accepts DI 5 or 6. The same transaction middleware runs with source or prepared
 handler registrations.
 
 ```bash
@@ -35,6 +33,8 @@ TransactionMiddleware
 all retry attempts run inside one surrounding transaction. The package does not reject either topology; applications choose the transaction scope they need and should account for how failed attempts affect that scope.
 
 Policy placement is likewise application-defined. Putting policy outside transaction avoids opening a transaction for commands that authorization rejects; putting policy inside transaction deliberately includes authorization in the transaction boundary.
+
+When a deferred SQLite constraint rejects the outer commit, the middleware completes rollback and propagates the original constraint exception. A rollback failure is reported as `TransactionRollbackException` with both the original and cleanup exceptions.
 
 Example:
 
