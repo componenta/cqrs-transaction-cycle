@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.5.13",
         "componenta/cqrs": "^5.0.1",
-        "cycle/database": "^2.15"
+        "cycle/database": "^2.24.1"
     },
     "require-dev": {
         "componenta/di": "^6.1",

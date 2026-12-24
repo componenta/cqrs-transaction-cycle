@@ -55,7 +55,7 @@ jobs:
       - name: Select released CQRS and minimum Cycle Database version
         shell: bash
         run: |
-          composer require --no-update componenta/cqrs:5.0.1 cycle/database:2.15.0
+          composer require --no-update componenta/cqrs:5.0.1 cycle/database:2.24.1
       - run: composer update --with-all-dependencies --no-interaction --prefer-dist --no-progress
       - run: composer test
       - run: composer analyse
