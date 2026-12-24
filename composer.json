@@ -4,13 +4,13 @@
     "type": "library",
     "license": "MIT",
     "require": {
-        "php": ">=8.4",
-        "componenta/cqrs": "^4.0 || ^5.0",
+        "php": "^8.5.13",
+        "componenta/cqrs": "^5.0.1",
         "cycle/database": "^2.15"
     },
     "require-dev": {
-        "componenta/di": "^5.0 || ^6.0",
-        "pestphp/pest": "^4.0",
+        "componenta/di": "^6.1",
+        "pestphp/pest": "^4.0 || ^5.5",
         "phpstan/phpstan": "^2.0"
     },
     "autoload": {
@@ -34,5 +34,11 @@
     "scripts": {
         "test": "@php vendor/bin/pest",
         "analyse": "@php vendor/bin/phpstan analyse src --level=max"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "3.1.x-dev",
+            "dev-dev": "3.1.x-dev"
+        }
     }
 }

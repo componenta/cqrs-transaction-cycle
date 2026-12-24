@@ -1,11 +1,10 @@
 # Componenta CQRS Transaction Cycle
 
-Cycle Database transaction middleware for `componenta/cqrs` commands. The current package supports CQRS 4 and 5.
+Cycle Database transaction middleware for `componenta/cqrs` commands.
 
 ## Compatibility
 
-Version 3.1 supports CQRS 4 or 5 on PHP 8.4 and later. Development integration
-accepts DI 5 or 6. The same transaction middleware runs with source or prepared
+This branch requires PHP 8.5.13 or later in the PHP 8 series and CQRS 5.0.1 or a compatible update. Development integration uses DI 6.1. The same transaction middleware runs with source or prepared
 handler registrations.
 
 ```bash
@@ -34,7 +33,7 @@ all retry attempts run inside one surrounding transaction. The package does not 
 
 Policy placement is likewise application-defined. Putting policy outside transaction avoids opening a transaction for commands that authorization rejects; putting policy inside transaction deliberately includes authorization in the transaction boundary.
 
-When a deferred SQLite constraint rejects the outer commit, the middleware completes rollback and propagates the original constraint exception. A rollback failure is reported as `TransactionRollbackException` with both the original and cleanup exceptions.
+A nested command uses a savepoint. Its caller retains control of the outer transaction. If a reader blocks the outer SQLite commit or a deferred constraint fails, the middleware rolls back the pending writes and propagates the original database error. If rollback also fails, `TransactionRollbackException` preserves both errors.
 
 Example:
 

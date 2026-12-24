@@ -17,12 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - php: '8.4'
-            cqrs: '4.0.0'
-          - php: '8.5'
-            cqrs: '4.0.0'
           - php: '8.5.13'
-            cqrs: '5.0.0'
+            cqrs: '5.0.1'
+          - php: '8.6'
+            cqrs: '5.0.1'
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -47,7 +45,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5.13'
           extensions: pdo_sqlite
           coverage: none
           tools: composer:v2
@@ -57,7 +55,7 @@ jobs:
       - name: Select released CQRS and minimum Cycle Database version
         shell: bash
         run: |
-          composer require --no-update componenta/cqrs:4.0.0 cycle/database:2.15.0
+          composer require --no-update componenta/cqrs:5.0.1 cycle/database:2.15.0
       - run: composer update --with-all-dependencies --no-interaction --prefer-dist --no-progress
       - run: composer test
       - run: composer analyse

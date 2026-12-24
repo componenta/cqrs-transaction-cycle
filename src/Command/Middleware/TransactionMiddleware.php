@@ -7,10 +7,9 @@ namespace Componenta\CQRS\Command\Middleware;
 use Componenta\CQRS\Command\Exception\TransactionBoundaryException;
 use Componenta\CQRS\Command\Exception\TransactionRollbackException;
 use Componenta\CQRS\Command\OperationInterface;
-use Cycle\Database\Database;
 use Cycle\Database\DatabaseInterface;
 use Cycle\Database\Driver\SQLite\SQLiteDriver;
-use Cycle\Database\Exception\StatementException\ConstrainException;
+use Cycle\Database\Exception\StatementException;
 use Throwable;
 
 /**
@@ -59,11 +58,11 @@ final readonly class TransactionMiddleware implements MiddlewareInterface
 
     private function rollback(bool $committing, Throwable $failure): bool
     {
-        if ($committing && $failure instanceof ConstrainException && $this->database instanceof Database) {
-            $driver = $this->database->getDriver();
+        if ($committing && $failure instanceof StatementException) {
+            $driver = $this->database->getDriver(DatabaseInterface::WRITE);
             if ($driver instanceof SQLiteDriver && $driver->getTransactionLevel() === 0) {
                 // Cycle has lowered its level before PDO rejects the top-level commit.
-                // SQLite still has an open transaction, so roll it back at the driver boundary.
+                // A busy reader or deferred constraint can leave SQLite in a transaction.
                 $driver->execute('ROLLBACK');
 
                 return true;
